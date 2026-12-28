@@ -27,127 +27,342 @@ ground.rotation.x=-Math.PI/2; ground.position.y=-0.08; ground.receiveShadow=true
 function box(w,h,d,material,x,y,z,parent=scene){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
   m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+
+// ==========================================
+// O'ZBEKISTON LIFE SIMULATOR 3D
+// EXPANDED TASHKENT CITY
+// ==========================================
+
+// Main avenue
+const roadMat = mat(0x303840);
+const sidewalkMat = mat(0xbab8aa);
+const lineMat = mat(0xf5e8c1);
+const windowMat = mat(0x527b91, 0.35);
+const darkWindowMat = mat(0x263d4b, 0.3);
+const roofMat = mat(0x82796b);
+const lampMat = mat(0x424b50);
+
+box(18, 0.12, 2000, roadMat, 0, 0, -40);
+box(2.5, 0.2, 2000, sidewalkMat, -10.2, 0.02, -40);
+box(2.5, 0.2, 2000, sidewalkMat, 10.2, 0.02, -40);
+
+// Road lane markings
+for (let z = 950; z > -1050; z -= 12) {
+  box(0.17, 0.025, 5, lineMat, 0, 0.075, z);
 }
 
-// Main avenue, sidewalks and lane markings
-box(15,.12,260,mat(0x343b43),0,0,-65);
-box(2,.22,260,mat(0xc5c1ad),-8.5,.02,-65);
-box(2,.22,260,mat(0xc5c1ad),8.5,.02,-65);
-for(let z=55;z>-190;z-=12) box(.16,.025,5,mat(0xf3e8bb),0,.075,z);
-
-// Side streets
-for (const z of [25,-55,-135]) {
-  box(100,.1,8,mat(0x41464a),0,.015,z);
-  for(let x=-45;x<50;x+=10) box(4,.025,.13,mat(0xe9dfbd),x,.08,z);
+// Parallel roads
+for (const x of [-105, 105]) {
+  box(12, 0.12, 2000, roadMat, x, 0, -40);
+  box(1.8, 0.18, 2000, sidewalkMat, x - 7, 0.02, -40);
+  box(1.8, 0.18, 2000, sidewalkMat, x + 7, 0.02, -40);
 }
 
-// Uzbek-inspired city blocks: varied plaster, brick and glass facades
-const buildingColors=[0xd8c6a5,0xe8d8bd,0xc7b08e,0xb7c6c5,0xd4b9a4,0xf0e6d2,0xb7a18a];
-function building(x,z,w,h,d,index){
-  const group=new THREE.Group(); group.position.set(x,0,z); scene.add(group);
-  const bodyMat=mat(buildingColors[index%buildingColors.length]);
-  box(w,h,d,bodyMat,0,h/2,0,group);
-  box(w+0.35,.35,d+0.35,mat(index%2?0x9b6d48:0xeee1c8),0,h+.12,0,group);
-  const cols=Math.max(2,Math.floor(w/2.2)), rows=Math.max(2,Math.floor(h/2.4));
-  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
-    const wx=-w/2+(c+.5)*w/cols;
-    const wy=1.2+r*(h-1.5)/rows;
-    box(.62,.9,.045,mat(index%3===0?0x6e9aa5:0x526f80),wx,wy,d/2+.025,group);
-    box(.62,.9,.045,mat(0x587482),wx,wy,-d/2-.025,group);
+// Cross streets
+for (let z = 840; z > -1000; z -= 120) {
+  box(220, 0.12, 12, roadMat, 0, 0.015, z);
+
+  for (let x = -100; x < 105; x += 12) {
+    box(5, 0.025, 0.16, lineMat, x, 0.085, z);
   }
-  // Entry and small sign panel
-  box(1.1,1.8,.08,mat(0x5a4738),0,.9,d/2+.07,group);
-  box(Math.min(w*.7,4),.42,.12,mat(0x24634d),0,h*.72,d/2+.1,group);
+}
+
+// Building materials
+const buildingColors = [
+  0xe4d5bd,
+  0xd5c1a5,
+  0xc2cdd0,
+  0xf0e6d2,
+  0xb9b3a6,
+  0xd0b69a,
+  0xaebfc0,
+  0xe0d0b9
+];
+
+function building(x, z, w, h, d, index) {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+  scene.add(group);
+
+  const facade = mat(buildingColors[index % buildingColors.length]);
+  const trim = mat(index % 2 ? 0x9b7959 : 0xf0e6d2);
+
+  // Main building
+  box(w, h, d, facade, 0, h / 2, 0, group);
+
+  // Roof
+  box(w + 0.5, 0.35, d + 0.5, trim, 0, h + 0.15, 0, group);
+
+  // Windows facing the main avenue
+  const rows = Math.max(2, Math.floor(h / 2.8));
+  const cols = Math.max(2, Math.floor(d / 2.4));
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const wy = 1.3 + r * (h - 1.8) / rows;
+      const wz = -d / 2 + (c + 0.5) * d / cols;
+
+      box(0.055, 0.9, 0.75, windowMat,
+        -w / 2 - 0.03, wy, wz, group);
+
+      box(0.055, 0.9, 0.75, windowMat,
+        w / 2 + 0.03, wy, wz, group);
+    }
+  }
+
+  // Entrance
+  box(0.12, 1.9, 1.15, darkWindowMat,
+    -w / 2 - 0.08, 0.95, 0, group);
+
+  // Shop sign
+  box(0.16, 0.48, Math.min(d * 0.65, 4),
+    mat(0x176b50), -w / 2 - 0.12, h * 0.72, 0, group);
+
   return group;
 }
-for(let side of [-1,1]){
-  for(let i=0;i<12;i++){
-    const z=42-i*17;
-    const h=8+(i*7%19);
-    building(side*(15+(i%3)*2),z,7+(i%2)*2,h,8,i+ (side>0?2:0));
-    building(side*(27+(i%4)*2),z-6,8,h*.72,9,i+3);
+
+// City blocks
+let buildingIndex = 0;
+
+for (let i = 0; i < 15; i++) {
+  const z = 780 - i * 120;
+
+  for (const side of [-1, 1]) {
+    // First row
+    building(
+      side * 23,
+      z,
+      11,
+      15 + (i * 7 % 20),
+      13,
+      buildingIndex++
+    );
+
+    // Second row
+    building(
+      side * 48,
+      z - 15,
+      14,
+      10 + (i * 11 % 25),
+      16,
+      buildingIndex++
+    );
+
+    // Third row: taller buildings
+    building(
+      side * 76,
+      z + 20,
+      17,
+      22 + (i * 5 % 30),
+      19,
+      buildingIndex++
+    );
   }
 }
 
-// Trees and street lamps
-function tree(x,z,s=1){
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.23*s,2*s,7),mat(0x765033));
-  trunk.position.set(x,s, z); trunk.castShadow=true; scene.add(trunk);
-  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.15*s,9,7),mat(0x477b43));
-  crown.position.set(x,2.5*s,z); crown.castShadow=true; scene.add(crown);
+// Trees
+function tree(x, z, s = 1) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.16 * s, 0.23 * s, 2 * s, 7),
+    mat(0x765033)
+  );
+
+  trunk.position.set(x, s, z);
+  trunk.castShadow = true;
+  scene.add(trunk);
+
+  const crown = new THREE.Mesh(
+    new THREE.SphereGeometry(1.25 * s, 10, 8),
+    mat(0x397744)
+  );
+
+  crown.position.set(x, 2.5 * s, z);
+  crown.castShadow = true;
+  scene.add(crown);
 }
-for(let z=50;z>-180;z-=13){tree(-10,z,.85);tree(10,z,1);}
-for(let z=45;z>-180;z-=26){
-  const pole=box(.12,5,.12,mat(0x555e64),-9,2.5,z);
-  box(.9,.12,.25,mat(0x555e64),-8.6,4.8,z);
-  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.6,.12,.3),new THREE.MeshBasicMaterial({color:0xfff0bd}));
-  lamp.position.set(-8.2,4.72,z);scene.add(lamp);
+
+// Green avenue
+for (let z = 900; z > -1000; z -= 30) {
+  tree(-12.5, z, 0.85);
+  tree(12.5, z, 0.85);
+}
+
+// City parks
+for (let i = 0; i < 5; i++) {
+  const z = 600 - i * 360;
+
+  for (const side of [-1, 1]) {
+    const parkX = side * 88;
+
+    const grass = box(
+      28, 0.18, 65,
+      mat(0x659052),
+      parkX, 0.02, z
+    );
+
+    for (let j = 0; j < 8; j++) {
+      tree(
+        parkX + (j % 2 ? 8 : -8),
+        z - 25 + j * 7,
+        0.8 + (j % 3) * 0.15
+      );
+    }
+
+    // Park fountain
+    const fountain = new THREE.Mesh(
+      new THREE.CylinderGeometry(3, 3.5, 0.65, 16),
+      mat(0x9ab9c4)
+    );
+
+    fountain.position.set(parkX, 0.45, z);
+    scene.add(fountain);
+
+    const water = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.5, 2.5, 0.08, 16),
+      mat(0x398eb5, 0.2)
+    );
+
+    water.position.set(parkX, 0.82, z);
+    scene.add(water);
+  }
+}
+
+// Street lights on both sidewalks
+for (let z = 900; z > -1000; z -= 35) {
+  for (const side of [-1, 1]) {
+    const x = side * 11.5;
+
+    box(0.14, 5, 0.14, lampMat, x, 2.5, z);
+
+    box(
+      1.1, 0.14, 0.25,
+      lampMat,
+      x - side * 0.45, 4.85, z
+    );
+
+    const light = new THREE.Mesh(
+      new THREE.BoxGeometry(0.65, 0.15, 0.3),
+      new THREE.MeshBasicMaterial({ color: 0xffefbd })
+    );
+
+    light.position.set(x - side * 0.85, 4.75, z);
+    scene.add(light);
+  }
+}
+
+// Traffic lights at intersections
+for (let z = 840; z > -1000; z -= 120) {
+  for (const side of [-1, 1]) {
+    const x = side * 9.5;
+
+    box(0.18, 5, 0.18, lampMat, x, 2.5, z + 9);
+
+    const colors = [0xe52c25, 0xf2bd32, 0x32ad52];
+
+    colors.forEach((color, j) => {
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.19, 10, 8),
+        new THREE.MeshBasicMaterial({ color })
+      );
+
+      bulb.position.set(x, 4.25 - j * 0.65, z + 9.15);
+      scene.add(bulb);
+    });
+  }
+}
+
+// Tashkent-inspired landmark buildings
+function landmark(x, z, index) {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+  scene.add(group);
+
+  const stone = mat(0xe6d4b4);
+  const blue = mat(0x277d9c);
+
+  box(22, 13, 22, stone, 0, 6.5, 0, group);
+  box(24, 0.6, 24, mat(0x9d825f), 0, 13, 0, group);
+
+  // Decorative dome
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(6, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    blue
+  );
+
+  dome.position.set(0, 13.3, 0);
+  group.add(dome);
+
+  // Entrance arch
+  box(4, 7, 0.3, mat(0x856d52), 0, 3.5, 11.2, group);
+
+  // Towers
+  for (const side of [-1, 1]) {
+    box(3, 18, 3, stone, side * 10, 9, 0, group);
+
+    const top = new THREE.Mesh(
+      new THREE.ConeGeometry(2.1, 4, 8),
+      blue
+    );
+
+    top.position.set(side * 10, 20, 0);
+    group.add(top);
+  }
+}
+
+// Landmark locations
+landmark(-75, -220, 0);
+landmark(75, 500, 1);
+landmark(-75, 740, 2);
+
+// Modern shopping centers
+for (let i = 0; i < 4; i++) {
+  const z = 450 - i * 420;
+
+  const mall = box(
+    28, 12, 32,
+    mat(0x9cb9c5),
+    i % 2 ? 75 : -75,
+    6,
+    z
+  );
+
+  // Glass front
+  box(
+    0.12, 8, 25,
+    mat(0x347b99, 0.25),
+    (i % 2 ? 75 : -75) - 14,
+    6,
+    z,
+  );
 }
 
 // Distant skyline
-for(let i=0;i<24;i++){
-  const x=(i%2?1:-1)*(55+(i*13)%45), z=35-i*10;
-  box(8+(i%3)*3,10+(i*11)%25,9,mat([0xb8c4c5,0xc9bba5,0xaab9b8][i%3]),x,5+(i*11)%25/2,z);
+for (let i = 0; i < 55; i++) {
+  const side = i % 2 ? 1 : -1;
+  const x = side * (125 + (i * 17) % 90);
+  const z = 850 - i * 34;
+  const h = 18 + (i * 13) % 65;
+
+  box(
+    15 + (i % 4) * 4,
+    h,
+    15 + (i % 3) * 5,
+    mat([0xaab9bd, 0xc9bba5, 0xb8c4c5][i % 3]),
+    x,
+    h / 2,
+    z
+  );
 }
 
-// Player car
-const car=new THREE.Group(); scene.add(car);
-const carPaint=mat(0x1769a8,.35), glass=mat(0x263d4b,.25), rubber=mat(0x17191b);
-box(2.05,.62,4.1,carPaint,0,.72,0,car);
-box(1.55,.72,1.95,glass,0,1.34,-.18,car);
-box(1.9,.12,1.2,carPaint,0,1.72,-.18,car);
-for(const x of [-1,1]) for(const z of [-1.35,1.35]){
-  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),rubber);
-  wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.03,.42,z);wheel.castShadow=true;car.add(wheel);
-}
-for(const x of [-.7,.7]){
-  box(.32,.18,.08,mat(0xfff0bd),x,.78,2.07,car);
-  box(.32,.18,.08,mat(0xc92e27),x,.78,-2.07,car);
-}
-car.position.set(0,0,15);
+// End of expanded Tashkent city
+// ==========================================
 
-const keys=new Set();
-const keyMap={ArrowUp:"w",ArrowDown:"s",ArrowLeft:"a",ArrowRight:"d"};
-addEventListener("keydown",e=>{const k=keyMap[e.key]||e.key.toLowerCase();if("wasd".includes(k)){keys.add(k);e.preventDefault();}});
-addEventListener("keyup",e=>{const k=keyMap[e.key]||e.key.toLowerCase();keys.delete(k);});
-document.querySelectorAll("[data-key]").forEach(btn=>{
-  const k=btn.dataset.key;
-  const down=e=>{e.preventDefault();keys.add(k);btn.classList.add("active");};
-  const up=e=>{e.preventDefault();keys.delete(k);btn.classList.remove("active");};
-  btn.addEventListener("pointerdown",down);
-  ["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,up));
-});
 
-let speed=0, heading=0, last=performance.now(), distance=0;
-const cameraOffset=new THREE.Vector3(0,5.2,-10.5);
-function animate(now){
-  requestAnimationFrame(animate);
-  const dt=Math.min((now-last)/1000,.04);last=now;
-  if(keys.has("w")) speed=Math.min(speed+10*dt,23);
-  else if(keys.has("s")) speed=Math.max(speed-17*dt,-5);
-  else speed*=Math.pow(.94,dt*60);
-  if(Math.abs(speed)>.15){
-    if(keys.has("a")) heading+=1.5*dt*Math.sign(speed);
-    if(keys.has("d")) heading-=1.5*dt*Math.sign(speed);
-  }
-  car.rotation.y=heading;
-  car.position.x+=Math.sin(heading)*speed*dt;
-  car.position.z+=Math.cos(heading)*speed*dt;
-  car.position.x=THREE.MathUtils.clamp(car.position.x,-5.5,5.5);
-  distance+=Math.abs(speed)*dt;
-  const forward=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading));
-  const target=car.position.clone().add(new THREE.Vector3(0,1.2,0));
-  const desired=car.position.clone().add(new THREE.Vector3(-forward.x*10.5,5.2,-forward.z*10.5));
-  camera.position.lerp(desired,.12);camera.lookAt(target);
-  document.querySelector("#location").textContent=car.position.z < -95 ? "Toshkent · markaz" : "Toshkent";
-  renderer.render(scene,camera);
-}
-requestAnimationFrame(animate);
+  
 
-addEventListener("resize",()=>{
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-});
-const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#101b2b");tg.setBackgroundColor("#101b2b");}catch{}}
-loading.style.display="none";
+
+
+
+
+
+
