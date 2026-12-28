@@ -97,10 +97,11 @@ function building(x, z, w, h, d, index) {
   const facade = mat(buildingColors[index % buildingColors.length]);
   const trim = mat(index % 2 ? 0x9b7959 : 0xf0e6d2);
 
-  // Main building
-  box(w, h, d, facade, 0, h / 2, 0, gr);oup // Roof
-  box(w + 0.5, 0.35, d + 0.5, trim, 0, h + 0.15, 0, group);
+ // Main building
+box(w, h, d, facade, 0, h / 2, 0, group);
 
+// Roof
+box(w + 0.5, 0.35, d + 0.5, trim, 0, h + 0.15, 0, group);
   // Windows facing the main avenue
   const rows = Math.max(2, Math.floor(h / 2.8));
   const cols = Math.max(2, Math.floor(d / 2.4));
