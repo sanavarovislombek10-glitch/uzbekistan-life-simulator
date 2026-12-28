@@ -366,6 +366,122 @@ for (let i = 0; i < 55; i++) {
 // End of expanded Tashkent city
 // ==========================================
 
+// ==========================================
+// PLAYER CAR
+// ==========================================
+
+const car = new THREE.Group();
+scene.add(car);
+
+const carBody = new THREE.Mesh(
+  new THREE.BoxGeometry(2, 0.7, 4),
+  mat(0xc62828)
+);
+carBody.position.y = 0.8;
+car.add(carBody);
+
+const cabin = new THREE.Mesh(
+  new THREE.BoxGeometry(1.5, 0.7, 1.8),
+  mat(0x263d4b)
+);
+cabin.position.set(0, 1.45, -0.2);
+car.add(cabin);
+
+car.position.set(0, 0, 0);
+
+// Wheels
+for (const x of [-1, 1]) {
+  for (const z of [-1.25, 1.25]) {
+    const wheel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.38, 0.38, 0.22, 16),
+      mat(0x202020)
+    );
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(x, 0.4, z);
+    car.add(wheel);
+  }
+}
+
+// ==========================================
+// CONTROLS
+// ==========================================
+
+const keys = {};
+
+window.addEventListener("keydown", e => {
+  keys[e.key.toLowerCase()] = true;
+});
+
+window.addEventListener("keyup", e => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+document.querySelectorAll("[data-key]").forEach(button => {
+  const key = button.dataset.key;
+
+  button.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    keys[key] = true;
+  });
+
+  button.addEventListener("pointerup", () => {
+    keys[key] = false;
+  });
+
+  button.addEventListener("pointerleave", () => {
+    keys[key] = false;
+  });
+
+  button.addEventListener("pointercancel", () => {
+    keys[key] = false;
+  });
+});
+
+// ==========================================
+// CAMERA AND GAME LOOP
+// ==========================================
+
+camera.position.set(0, 6, 10);
+
+let speed = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  if (keys.w) speed = Math.min(speed + 0.012, 0.35);
+  else if (keys.s) speed = Math.max(speed - 0.025, -0.15);
+  else speed *= 0.97;
+
+  if (keys.a) car.rotation.y += 0.025;
+  if (keys.d) car.rotation.y -= 0.025;
+
+  car.position.x -= Math.sin(car.rotation.y) * speed;
+  car.position.z -= Math.cos(car.rotation.y) * speed;
+
+  const target = new THREE.Vector3(
+    car.position.x,
+    car.position.y + 5,
+    car.position.z + 9
+  );
+
+  camera.position.lerp(target, 0.08);
+  camera.lookAt(car.position.x, 1, car.position.z);
+
+  renderer.render(scene, camera);
+}
+
+function resizeGame() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+window.addEventListener("resize", resizeGame);
+
+if (loading) loading.style.display = "none";
+
+animate();
+
 
   
 
