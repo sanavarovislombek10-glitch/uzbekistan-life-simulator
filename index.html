@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101b2b">
+  <title>O‘zbekiston Life Simulator 3D</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div id="game-root">
+    <div id="hud">
+      <div class="brand"><span class="flag">🇺🇿</span><div><b>O‘ZBEKISTON</b><small>LIFE SIMULATOR 3D</small></div></div>
+      <div class="stats"><span>💰 <b id="money">1 000 000</b> so‘m</span><span>📍 <b id="location">Toshkent</b></span></div>
+    </div>
+    <div id="hint">Mashina haydash: WASD yoki pastdagi tugmalar</div>
+    <div id="loading">3D shahar yuklanmoqda...</div>
+    <div id="controls" aria-label="Mashina boshqaruvi">
+      <div class="steering">
+        <button data-key="a" aria-label="Chapga">◀</button>
+        <button data-key="d" aria-label="O‘ngga">▶</button>
+      </div>
+      <div class="pedals">
+        <button data-key="s" class="brake">TORMOZ</button>
+        <button data-key="w" class="gas">GAZ</button>
+      </div>
+    </div>
+    <div id="help">Telefon: tugmalarni bosib turing · Kompyuter: W A S D</div>
+  </div>
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>
