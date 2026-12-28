@@ -24,12 +24,17 @@ const mat = (color, roughness=0.9) => new THREE.MeshStandardMaterial({color,roug
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x9aab72));
 ground.rotation.x=-Math.PI/2; ground.position.y=-0.08; ground.receiveShadow=true; scene.add(ground);
 
-function box(w, h, d, facade, 0, h / 2, 0, group);
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+function box(w,h,d,material,x,y,z,parent=scene){
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    material
+  );
+
   m.position.set(x,y,z);
-  m.castShadow=true;
-  m.receiveShadow=true;
+  m.castShadow = true;
+  m.receiveShadow = true;
   parent.add(m);
+
   return m;
 }
 
