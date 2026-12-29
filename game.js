@@ -624,7 +624,7 @@ document.querySelectorAll("[data-key]").forEach(button => {
 
 camera.position.set(0, 6, 10);
 
-let speed = 0;
+
 
 // ==========================================
 // CAMERA AND GAME LOOP - FIXED GTA CAMERA
