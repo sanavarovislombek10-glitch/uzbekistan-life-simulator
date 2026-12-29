@@ -502,25 +502,39 @@ for (let i = 0; i < 12; i++) {
 // MOVING CITY TRAFFIC
 // ==========================================
 
+
+// ==========================================
+// SMART TWO-WAY TASHKENT TRAFFIC
+// ==========================================
+
 const trafficCars = [];
 
-function trafficCar(color, x, z, speed) {
+const trafficLanes = [
+  { x: -4, direction: -1 },
+  { x: 4, direction: 1 }
+];
+
+function trafficCar(color, x, z, speed, model) {
   const vehicle = new THREE.Group();
   scene.add(vehicle);
 
   const body = new THREE.Mesh(
-    new THREE.BoxGeometry(1.9, 0.8, 3.8),
+    new THREE.BoxGeometry(1.9, 0.8, model === "Damas" ? 3.2 : 3.8),
     mat(color)
   );
   body.position.y = 0.8;
   vehicle.add(body);
 
-  const top = new THREE.Mesh(
-    new THREE.BoxGeometry(1.5, 0.8, 1.9),
+  const cabin = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      model === "Damas" ? 1.65 : 1.5,
+      0.9,
+      model === "Damas" ? 2.1 : 1.9
+    ),
     darkWindowMat
   );
-  top.position.set(0, 1.55, -0.2);
-  vehicle.add(top);
+  cabin.position.set(0, 1.55, -0.2);
+  vehicle.add(cabin);
 
   for (const wx of [-1, 1]) {
     for (const wz of [-1.2, 1.2]) {
@@ -536,14 +550,27 @@ function trafficCar(color, x, z, speed) {
 
   vehicle.position.set(x, 0, z);
 
-  trafficCars.push({ vehicle, speed });
+  // One-way orientation
+  const direction = x < 0 ? -1 : 1;
+  if (direction === 1) vehicle.rotation.y = Math.PI;
+
+  trafficCars.push({
+    vehicle,
+    speed,
+    currentSpeed: speed,
+    direction,
+    laneX: x,
+    model
+  });
 }
 
-trafficCar(0xffffff, -4, -50, 0.16);
-trafficCar(0x1565c0, 4, -180, 0.20);
-trafficCar(0xc62828, -4, -350, 0.13);
-trafficCar(0xe0b52e, 4, -520, 0.18);
-trafficCar(0xeeeeee, -4, -750, 0.15);
+// Cars in both directions
+trafficCar(0xffffff, -4, -50, 0.16, "Cobalt");
+trafficCar(0x1565c0, 4, -180, 0.18, "Nexia");
+trafficCar(0xc62828, -4, -350, 0.14, "Lacetti");
+trafficCar(0xe0b52e, 4, -520, 0.15, "Damas");
+trafficCar(0xeeeeee, -4, -750, 0.17, "Cobalt");
+trafficCar(0x1565c0, 4, -900, 0.16, "Damas");
 
 // End of Tashkent landmarks
 
@@ -667,14 +694,43 @@ function animate() {
 
   camera.lookAt(cameraLook);
 
-  // Move city traffic
-  trafficCars.forEach(({ vehicle, speed }) => {
-    vehicle.position.z -= speed;
+// SMART TRAFFIC MOVEMENT
 
-    if (vehicle.position.z < -1050) {
-      vehicle.position.z = 950;
+trafficCars.forEach(carData => {
+  const vehicle = carData.vehicle;
+  let safeSpeed = carData.speed;
+
+  trafficCars.forEach(other => {
+    if (other === carData) return;
+    if (other.direction !== carData.direction) return;
+    if (Math.abs(other.laneX - carData.laneX) > 1) return;
+
+    const distance =
+      (vehicle.position.z - other.vehicle.position.z) *
+      carData.direction;
+
+    if (distance > 0 && distance < 12) {
+      safeSpeed = Math.min(
+        safeSpeed,
+        carData.speed * (distance / 12)
+      );
     }
   });
+
+  carData.currentSpeed +=
+    (safeSpeed - carData.currentSpeed) * 0.08;
+
+  vehicle.position.z -=
+    carData.currentSpeed * carData.direction;
+
+  if (vehicle.position.z < -1050) {
+    vehicle.position.z = 950;
+  }
+
+  if (vehicle.position.z > 950) {
+    vehicle.position.z = -1050;
+  }
+});
 
   renderer.render(scene, camera);
 }
@@ -684,16 +740,6 @@ function resizeGame() {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
-
-window.addEventListener("resize", resizeGame);
-
-if (loading) loading.style.display = "none";
-
-animate();
-
-
-
-
 
 window.addEventListener("resize", resizeGame);
 
