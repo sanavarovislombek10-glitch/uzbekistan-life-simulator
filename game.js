@@ -367,6 +367,187 @@ for (let i = 0; i < 55; i++) {
 // ==========================================
 
 // ==========================================
+// REAL TASHKENT LANDMARKS & GTA TRAFFIC
+// ==========================================
+
+// Uzbek sign texture
+function uzbekSign(text, color = "#176b50") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 48px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 256, 64);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  return new THREE.MeshBasicMaterial({ map: texture });
+}
+
+// CHORSU BAZAAR
+const chorsu = new THREE.Group();
+chorsu.position.set(145, 0, -350);
+scene.add(chorsu);
+
+const marketWall = mat(0xe4d1ad);
+const blueDome = mat(0x087da9, 0.4);
+
+box(30, 7, 30, marketWall, 0, 3.5, 0, chorsu);
+
+const chorsuDome = new THREE.Mesh(
+  new THREE.SphereGeometry(
+    15, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2
+  ),
+  blueDome
+);
+chorsuDome.position.y = 7;
+chorsu.add(chorsuDome);
+
+box(32, 0.5, 32, mat(0x987c58), 0, 7, 0, chorsu);
+
+// Market entrances
+for (const x of [-8, 0, 8]) {
+  box(3, 4.5, 0.3, darkWindowMat, x, 2.25, 15.1, chorsu);
+}
+
+// Chorsu sign
+box(0.2, 2, 15, uzbekSign("CHORSU BOZORI"),
+  -15.2, 5, 0, chorsu);
+
+// HOTEL UZBEKISTAN
+const hotel = new THREE.Group();
+hotel.position.set(-145, 0, -600);
+scene.add(hotel);
+
+const hotelMat = mat(0xc8b99e);
+const hotelGlass = mat(0x527d91, 0.35);
+
+box(34, 48, 20, hotelMat, 0, 24, 0, hotel);
+
+for (let y = 5; y < 45; y += 4) {
+  box(0.08, 2, 18, hotelGlass, -17.1, y, 0, hotel);
+  box(0.08, 2, 18, hotelGlass, 17.1, y, 0, hotel);
+}
+
+box(35, 1, 21, mat(0x9c896d), 0, 48.5, 0, hotel);
+
+// HOTEL sign
+box(0.2, 2.5, 13, uzbekSign("HOTEL UZBEKISTAN"),
+  -17.3, 43, 0, hotel);
+
+// AMIR TEMUR SQUARE
+const square = new THREE.Group();
+square.position.set(145, 0, 250);
+scene.add(square);
+
+box(42, 0.25, 42, mat(0xd2c5a9), 0, 0.12, 0, square);
+
+// Fountain
+const fountainBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(7, 8, 0.8, 32),
+  mat(0xb7c5c9)
+);
+fountainBase.position.set(0, 0.6, 12);
+square.add(fountainBase);
+
+const fountainWater = new THREE.Mesh(
+  new THREE.CylinderGeometry(6.5, 6.5, 0.12, 32),
+  mat(0x259bc5, 0.25)
+);
+fountainWater.position.set(0, 1.05, 12);
+square.add(fountainWater);
+
+// Amir Temur monument pedestal
+box(5, 3, 5, mat(0x80684d), 0, 1.5, -8, square);
+
+// Monument horse and rider silhouette
+const statueMat = mat(0x252b2a);
+
+const horse = new THREE.Mesh(
+  new THREE.BoxGeometry(3.5, 2, 5),
+  statueMat
+);
+horse.position.set(0, 5, -8);
+square.add(horse);
+
+const rider = new THREE.Mesh(
+  new THREE.BoxGeometry(1.4, 3, 1.4),
+  statueMat
+);
+rider.position.set(0, 7.3, -8);
+square.add(rider);
+
+const statueHead = new THREE.Mesh(
+  new THREE.SphereGeometry(0.8, 12, 10),
+  statueMat
+);
+statueHead.position.set(0, 9, -8);
+square.add(statueHead);
+
+// Square trees
+for (let i = 0; i < 12; i++) {
+  tree(
+    22 * Math.cos(i * Math.PI / 6),
+    22 * Math.sin(i * Math.PI / 6) + 250,
+    1.1
+  );
+}
+
+// ==========================================
+// MOVING CITY TRAFFIC
+// ==========================================
+
+const trafficCars = [];
+
+function trafficCar(color, x, z, speed) {
+  const vehicle = new THREE.Group();
+  scene.add(vehicle);
+
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(1.9, 0.8, 3.8),
+    mat(color)
+  );
+  body.position.y = 0.8;
+  vehicle.add(body);
+
+  const top = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 0.8, 1.9),
+    darkWindowMat
+  );
+  top.position.set(0, 1.55, -0.2);
+  vehicle.add(top);
+
+  for (const wx of [-1, 1]) {
+    for (const wz of [-1.2, 1.2]) {
+      const wheel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.35, 0.35, 0.2, 12),
+        mat(0x202020)
+      );
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(wx, 0.4, wz);
+      vehicle.add(wheel);
+    }
+  }
+
+  vehicle.position.set(x, 0, z);
+
+  trafficCars.push({ vehicle, speed });
+}
+
+trafficCar(0xffffff, -4, -50, 0.16);
+trafficCar(0x1565c0, 4, -180, 0.20);
+trafficCar(0xc62828, -4, -350, 0.13);
+trafficCar(0xe0b52e, 4, -520, 0.18);
+trafficCar(0xeeeeee, -4, -750, 0.15);
+
+// End of Tashkent landmarks
+
+// ==========================================
 // PLAYER CAR
 // ==========================================
 
@@ -466,7 +647,14 @@ function animate() {
 
   camera.position.lerp(target, 0.08);
   camera.lookAt(car.position.x, 1, car.position.z);
+// Move city traffic
+trafficCars.forEach(({ vehicle, speed }) => {
+  vehicle.position.z -= speed;
 
+  if (vehicle.position.z < -1050) {
+    vehicle.position.z = 950;
+  }
+});
   renderer.render(scene, camera);
 }
 
