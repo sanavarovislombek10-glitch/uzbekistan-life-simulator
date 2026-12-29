@@ -626,6 +626,16 @@ camera.position.set(0, 6, 10);
 
 let speed = 0;
 
+// ==========================================
+// CAMERA AND GAME LOOP - FIXED GTA CAMERA
+// ==========================================
+
+camera.position.set(0, 6, 10);
+
+let speed = 0;
+const cameraOffset = new THREE.Vector3(0, 6, 10);
+const cameraLook = new THREE.Vector3();
+
 function animate() {
   requestAnimationFrame(animate);
 
@@ -639,24 +649,49 @@ function animate() {
   car.position.x -= Math.sin(car.rotation.y) * speed;
   car.position.z -= Math.cos(car.rotation.y) * speed;
 
-  const target = new THREE.Vector3(
-    car.position.x,
-    car.position.y + 5,
-    car.position.z + 9
+  // Camera follows behind the car
+  const offset = cameraOffset.clone();
+  offset.applyAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    car.rotation.y
   );
 
-  camera.position.lerp(target, 0.08);
-  camera.lookAt(car.position.x, 1, car.position.z);
-// Move city traffic
-trafficCars.forEach(({ vehicle, speed }) => {
-  vehicle.position.z -= speed;
+  const desiredCamera = car.position.clone().add(offset);
+  camera.position.lerp(desiredCamera, 0.10);
 
-  if (vehicle.position.z < -1050) {
-    vehicle.position.z = 950;
-  }
-});
+  cameraLook.set(
+    car.position.x,
+    car.position.y + 1.2,
+    car.position.z
+  );
+
+  camera.lookAt(cameraLook);
+
+  // Move city traffic
+  trafficCars.forEach(({ vehicle, speed }) => {
+    vehicle.position.z -= speed;
+
+    if (vehicle.position.z < -1050) {
+      vehicle.position.z = 950;
+    }
+  });
+
   renderer.render(scene, camera);
 }
+
+function resizeGame() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+window.addEventListener("resize", resizeGame);
+
+if (loading) loading.style.display = "none";
+
+animate();
+
+
 
 function resizeGame() {
   camera.aspect = window.innerWidth / window.innerHeight;
