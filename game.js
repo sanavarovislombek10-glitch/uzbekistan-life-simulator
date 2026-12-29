@@ -518,29 +518,32 @@ function trafficCar(color, x, z, speed, model) {
   const vehicle = new THREE.Group();
   scene.add(vehicle);
 
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(1.9, 0.8, model === "Damas" ? 3.2 : 3.8),
-    mat(color)
-  );
-  body.position.y = 0.8;
-  vehicle.add(body);
+  const carMat = mat(color);
+  const glassMat = mat(0x263d4b, 0.3);
+  const blackMat = mat(0x151515);
 
-  const cabin = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      model === "Damas" ? 1.65 : 1.5,
-      0.9,
-      model === "Damas" ? 2.1 : 1.9
-    ),
-    darkWindowMat
-  );
-  cabin.position.set(0, 1.55, -0.2);
-  vehicle.add(cabin);
+  // Cobalt-style body
+  box(1.9, 0.65, 4, carMat, 0, 0.85, 0, vehicle);
+  box(1.85, 0.22, 1.05, carMat, 0, 1.15, 1.35, vehicle);
+  box(1.85, 0.22, 0.85, carMat, 0, 1.15, -1.55, vehicle);
+  box(1.55, 0.85, 2.05, glassMat, 0, 1.55, -0.15, vehicle);
 
+  // Bumpers
+  box(1.95, 0.25, 0.18, blackMat, 0, 0.65, 2.08, vehicle);
+  box(1.95, 0.25, 0.18, blackMat, 0, 0.65, -2.08, vehicle);
+
+  // Lights
+  for (const side of [-1, 1]) {
+    box(0.42, 0.2, 0.08, mat(0xffffff), side * 0.62, 1.05, 2.04, vehicle);
+    box(0.38, 0.2, 0.08, mat(0xff2020), side * 0.62, 1.05, -2.04, vehicle);
+  }
+
+  // Wheels
   for (const wx of [-1, 1]) {
-    for (const wz of [-1.2, 1.2]) {
+    for (const wz of [-1.3, 1.3]) {
       const wheel = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.35, 0.35, 0.2, 12),
-        mat(0x202020)
+        new THREE.CylinderGeometry(0.38, 0.38, 0.22, 20),
+        blackMat
       );
       wheel.rotation.z = Math.PI / 2;
       wheel.position.set(wx, 0.4, wz);
@@ -550,7 +553,6 @@ function trafficCar(color, x, z, speed, model) {
 
   vehicle.position.set(x, 0, z);
 
-  // One-way orientation
   const direction = x < 0 ? -1 : 1;
   if (direction === 1) vehicle.rotation.y = Math.PI;
 
