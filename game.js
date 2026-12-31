@@ -521,33 +521,88 @@ function trafficCar(color, x, z, speed, model) {
   const carMat = mat(color);
   const glassMat = mat(0x263d4b, 0.3);
   const blackMat = mat(0x151515);
+  const chromeMat = mat(0xbfc5c9);
 
-  // Cobalt-style body
-  box(1.9, 0.65, 4, carMat, 0, 0.85, 0, vehicle);
-  box(1.85, 0.22, 1.05, carMat, 0, 1.15, 1.35, vehicle);
-  box(1.85, 0.22, 0.85, carMat, 0, 1.15, -1.55, vehicle);
-  box(1.55, 0.85, 2.05, glassMat, 0, 1.55, -0.15, vehicle);
+  // Curved sedan body
+  const bodyShape = new THREE.Shape();
+  bodyShape.moveTo(-2, 0.55);
+  bodyShape.lineTo(-1.85, 0.95);
+  bodyShape.lineTo(-1.15, 1.05);
+  bodyShape.lineTo(-0.7, 1.48);
+  bodyShape.lineTo(0.65, 1.48);
+  bodyShape.lineTo(1.15, 1.05);
+  bodyShape.lineTo(1.8, 0.95);
+  bodyShape.lineTo(2, 0.65);
+  bodyShape.lineTo(1.85, 0.55);
+  bodyShape.lineTo(-2, 0.55);
 
-  // Bumpers
-  box(1.95, 0.25, 0.18, blackMat, 0, 0.65, 2.08, vehicle);
-  box(1.95, 0.25, 0.18, blackMat, 0, 0.65, -2.08, vehicle);
+  const bodyGeometry = new THREE.ExtrudeGeometry(bodyShape, {
+    depth: 1.65,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    steps: 1,
+    bevelSize: 0.06,
+    bevelThickness: 0.06
+  });
 
-  // Lights
+  bodyGeometry.translate(0, 0, -0.825);
+  bodyGeometry.rotateY(Math.PI / 2);
+
+  const body = new THREE.Mesh(bodyGeometry, carMat);
+  body.castShadow = true;
+  vehicle.add(body);
+
+  // Sloped glass cabin
+  const cabinShape = new THREE.Shape();
+  cabinShape.moveTo(-1.05, 1.08);
+  cabinShape.lineTo(-0.62, 1.43);
+  cabinShape.lineTo(0.55, 1.43);
+  cabinShape.lineTo(1.05, 1.08);
+  cabinShape.closePath();
+
+  const cabinGeometry = new THREE.ExtrudeGeometry(cabinShape, {
+    depth: 1.3,
+    bevelEnabled: false
+  });
+
+  cabinGeometry.translate(0, 0, -0.65);
+  cabinGeometry.rotateY(Math.PI / 2);
+
+  const cabin = new THREE.Mesh(cabinGeometry, glassMat);
+  vehicle.add(cabin);
+
+  // Front grille
+  box(0.75, 0.22, 0.08, blackMat, 0, 0.82, 1.98, vehicle);
+
+  // Headlights and rear lights
   for (const side of [-1, 1]) {
-    box(0.42, 0.2, 0.08, mat(0xffffff), side * 0.62, 1.05, 2.04, vehicle);
-    box(0.38, 0.2, 0.08, mat(0xff2020), side * 0.62, 1.05, -2.04, vehicle);
+    box(0.4, 0.18, 0.09, mat(0xffffff),
+      side * 0.57, 0.96, 1.95, vehicle);
+
+    box(0.35, 0.18, 0.09, mat(0xff2020),
+      side * 0.57, 0.95, -1.95, vehicle);
   }
 
-  // Wheels
-  for (const wx of [-1, 1]) {
-    for (const wz of [-1.3, 1.3]) {
+  // Wheels and silver rims
+  for (const wx of [-0.85, 0.85]) {
+    for (const wz of [-1.25, 1.25]) {
       const wheel = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.38, 0.38, 0.22, 20),
+        new THREE.CylinderGeometry(0.38, 0.38, 0.22, 24),
         blackMat
       );
+
       wheel.rotation.z = Math.PI / 2;
-      wheel.position.set(wx, 0.4, wz);
+      wheel.position.set(wx, 0.43, wz);
       vehicle.add(wheel);
+
+      const rim = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.2, 0.235, 16),
+        chromeMat
+      );
+
+      rim.rotation.z = Math.PI / 2;
+      rim.position.set(wx * 1.01, 0.43, wz);
+      vehicle.add(rim);
     }
   }
 
